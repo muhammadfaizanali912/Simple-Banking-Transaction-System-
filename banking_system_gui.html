@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simple Banking System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-body: #f3f4f6;
+    --bg-card: #ffffff;
+    --bg-secondary: #f9fafb;
+    --bg-hover: #f3f4f6;
+    --bg-success: #ecfdf5;
+    --bg-danger: #fef2f2;
+    --bg-info: #eff6ff;
+    --bg-warning: #fffbeb;
+
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+    --text-success: #059669;
+    --text-danger: #dc2626;
+    --text-info: #2563eb;
+    --text-warning: #d97706;
+
+    --border-light: #e5e7eb;
+    --border-medium: #d1d5db;
+    --border-focus: #3b82f6;
+
+    --primary: #0f4c81;
+    --primary-light: #1e6bb3;
+    --primary-bg: #e0f2fe;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-body);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 420px;
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+    position: relative;
+    animation: slideUp 0.5s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Header */
+  .app-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .app-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 200px;
+    height: 200px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+
+  .app-header::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -10%;
+    width: 150px;
+    height: 150px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+
+  .header-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .header-icon {
+    width: 44px;
+    height: 44px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(4px);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .header-icon svg { width: 24px; height: 24px; stroke: white; }
+
+  .header-text h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 2px;
+  }
+
+  .header-text p {
+    font-size: 13px;
+    opacity: 0.8;
+    font-weight: 400;
+  }
+
+  /* Body */
+  .app-body {
+    padding: 24px;
+    min-height: 480px;
+    position: relative;
+  }
+
+  /* Toast Notifications */
+  .toast-container {
+    position: absolute;
+    top: 16px;
+    left: 24px;
+    right: 24px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast {
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-lg);
+    animation: toastIn 0.3s ease-out;
+    pointer-events: auto;
+  }
+
+  .toast.success { background: var(--bg-success); color: var(--text-success); border: 1px solid #a7f3d0; }
+  .toast.danger { background: var(--bg-danger); color: var(--text-danger); border: 1px solid #fecaca; }
+  .toast.info { background: var(--bg-info); color: var(--text-info); border: 1px solid #bfdbfe; }
+  .toast.warning { background: var(--bg-warning); color: var(--text-warning); border: 1px solid #fde68a; }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes toastOut {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(-10px) scale(0.95); }
+  }
+
+  /* Sections */
+  .section {
+    display: none;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Typography */
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--primary);
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-bottom: 16px;
+    padding: 4px 0;
+    transition: color var(--transition-fast);
+  }
+
+  .back-btn:hover { color: var(--text-primary); }
+  .back-btn svg { width: 16px; height: 16px; stroke: currentColor; }
+
+  /* Inputs */
+  .field-group { margin-bottom: 18px; }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+
+  .input-wrapper { position: relative; }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="number"] {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border-light);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    transition: all var(--transition-fast);
+    outline: none;
+  }
+
+  input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+  input:hover { border-color: var(--border-medium); }
+
+  input:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all var(--transition-fast);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(15, 76, 129, 0.25);
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 6px 16px rgba(15, 76, 129, 0.35);
+    filter: brightness(1.05);
+  }
+
+  .btn-secondary {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1.5px solid var(--border-light);
+  }
+
+  .btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-medium); }
+
+  .btn-danger {
+    background: var(--bg-danger);
+    color: var(--text-danger);
+    border: 1.5px solid #fecaca;
+  }
+
+  .btn-danger:hover { background: #fee2e2; }
+
+  .btn-success {
+    background: var(--bg-success);
+    color: var(--text-success);
+    border: 1.5px solid #a7f3d0;
+  }
+
+  /* Balance Card */
+  .balance-card {
+    background: linear-gradient(135deg, var(--primary) 0%, #1a5fa5 100%);
+    color: white;
+    border-radius: var(--radius-lg);
+    padding: 28px 24px;
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 25px -5px rgba(15, 76, 129, 0.3);
+  }
+
+  .balance-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 150px;
+    height: 150px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+    transform: translate(30%, -30%);
+  }
+
+  .balance-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100px;
+    height: 100px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+    transform: translate(-30%, 30%);
+  }
+
+  .balance-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.8;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .balance-amount {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    position: relative;
+  }
+
+  .balance-name {
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0.85;
+    margin-top: 6px;
+    position: relative;
+  }
+
+  /* Menu Grid */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .menu-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 12px;
+    border: 1.5px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    background: var(--bg-card);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    transition: all var(--transition-fast);
+    font-family: inherit;
+  }
+
+  .menu-btn:hover {
+    border-color: var(--border-medium);
+    background: var(--bg-secondary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .menu-btn:active { transform: translateY(0) scale(0.98); }
+
+  .menu-btn svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--primary);
+    stroke-width: 2;
+    transition: transform var(--transition-fast);
+  }
+
+  .menu-btn:hover svg { transform: scale(1.1); }
+
+  .menu-btn.exit svg { stroke: var(--text-danger); }
+  .menu-btn.exit:hover { border-color: #fecaca; background: var(--bg-danger); }
+
+  /* PIN Pad */
+  .pin-container { text-align: center; }
+
+  .pin-dots {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin: 24px 0;
+  }
+
+  .pin-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2.5px solid var(--border-medium);
+    background: var(--bg-card);
+    transition: all var(--transition-fast);
+  }
+
+  .pin-dot.filled {
+    background: var(--primary);
+    border-color: var(--primary);
+    transform: scale(1.1);
+  }
+
+  .attempts-bar {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  .attempt-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    transition: all var(--transition-fast);
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+  }
+
+  .attempt-dot.used {
+    background: var(--border-light);
+    box-shadow: none;
+  }
+
+  .pin-helper {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .pin-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+
+  .pin-key {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    background: var(--bg-card);
+    font-size: 18px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    user-select: none;
+  }
+
+  .pin-key:hover {
+    background: var(--bg-secondary);
+    border-color: var(--border-medium);
+    transform: translateY(-1px);
+  }
+
+  .pin-key:active {
+    transform: scale(0.92);
+    background: var(--bg-hover);
+  }
+
+  .pin-key svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--text-secondary);
+    stroke-width: 2.5;
+  }
+
+  /* Info Rows */
+  .info-list {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    padding: 8px 16px;
+    border: 1px solid var(--border-light);
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .info-row:last-child { border-bottom: none; }
+
+  .info-row span:first-child { color: var(--text-secondary); font-weight: 500; }
+  .info-row span:last-child { font-weight: 600; color: var(--text-primary); }
+
+  /* History */
+  .hist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .hist-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-light);
+    transition: all var(--transition-fast);
+  }
+
+  .hist-item:hover { background: var(--bg-hover); transform: translateX(2px); }
+
+  .hist-type { display: flex; align-items: center; gap: 12px; }
+
+  .hist-badge {
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .dep-badge { background: #d1fae5; color: #065f46; }
+  .wit-badge { background: #fee2e2; color: #991b1b; }
+
+  .hist-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .hist-amount {
+    font-weight: 700;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dep-amt { color: var(--text-success); }
+  .wit-amt { color: var(--text-danger); }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .empty-state svg {
+    width: 48px;
+    height: 48px;
+    stroke: var(--border-medium);
+    margin-bottom: 12px;
+  }
+
+  /* Daily limit bar */
+  .limit-bar {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    border: 1px solid var(--border-light);
+  }
+
+  .limit-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .limit-header span:first-child { color: var(--text-secondary); }
+  .limit-header span:last-child { color: var(--text-primary); }
+
+  .limit-track {
+    height: 6px;
+    background: var(--border-light);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .limit-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+    border-radius: 999px;
+    transition: width 0.5s ease-out;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    body { padding: 0; }
+    .app-container { border-radius: 0; max-width: 100%; min-height: 100vh; }
+  }
+
+  /* Accessibility */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <header class="app-header">
+    <div class="header-content">
+      <div class="header-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>Simple Banking Transaction System</h1>
+        <p>Secure &amp; Reliable</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-body">
+    <div class="toast-container" id="toast-area"></div>
+
+    <!-- CREATE ACCOUNT -->
+    <section class="section active" id="sec-create" aria-label="Create account">
+      <h2 class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+        Create Account
+      </h2>
+      <div class="field-group">
+        <label class="field-label" for="inp-name">Full Name</label>
+        <div class="input-wrapper">
+          <input type="text" id="inp-name" maxlength="20" placeholder="Enter your name" autocomplete="name" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="inp-init-bal">Starting Balance (USD)</label>
+        <div class="input-wrapper">
+          <input type="number" id="inp-init-bal" min="0" max="9999" value="0" placeholder="0" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="inp-pin">Set 4-Digit PIN</label>
+        <div class="input-wrapper">
+          <input type="password" id="inp-pin" maxlength="4" placeholder="****" inputmode="numeric" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="doCreate()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Create Account
+      </button>
+    </section>
+
+    <!-- PIN LOGIN -->
+    <section class="section" id="sec-login" aria-label="PIN login">
+      <div class="pin-container">
+        <h2 class="section-title" style="justify-content:center;margin-bottom:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Enter PIN
+        </h2>
+        <div class="pin-dots" id="pin-dots" role="status" aria-live="polite" aria-label="PIN entry">
+          <div class="pin-dot" id="d0"></div>
+          <div class="pin-dot" id="d1"></div>
+          <div class="pin-dot" id="d2"></div>
+          <div class="pin-dot" id="d3"></div>
+        </div>
+        <div class="attempts-bar" id="attempts-bar" aria-label="Login attempts">
+          <div class="attempt-dot" id="att0"></div>
+          <div class="attempt-dot" id="att1"></div>
+          <div class="attempt-dot" id="att2"></div>
+        </div>
+        <p class="pin-helper">Enter your 4-digit PIN</p>
+        <div class="pin-pad" id="pin-pad"></div>
+      </div>
+    </section>
+
+    <!-- MAIN MENU -->
+    <section class="section" id="sec-menu" aria-label="Main menu">
+      <div class="balance-card">
+        <div class="balance-label">Available Balance</div>
+        <div class="balance-amount" id="menu-balance">$0</div>
+        <div class="balance-name" id="menu-name"></div>
+      </div>
+      <nav class="menu-grid" aria-label="Banking services">
+        <button class="menu-btn" onclick="goTo('sec-deposit')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+          Deposit
+        </button>
+        <button class="menu-btn" onclick="goTo('sec-withdraw')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>
+          Withdraw
+        </button>
+        <button class="menu-btn" onclick="goTo('sec-balance')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          Balance
+        </button>
+        <button class="menu-btn" onclick="goTo('sec-history')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5l5-5"/><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 12"/></svg>
+          History
+        </button>
+        <button class="menu-btn" onclick="goTo('sec-changepin')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          Change PIN
+        </button>
+        <button class="menu-btn exit" onclick="doLogout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </nav>
+    </section>
+
+    <!-- DEPOSIT -->
+    <section class="section" id="sec-deposit" aria-label="Deposit funds">
+      <button class="back-btn" onclick="goMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        Back
+      </button>
+      <h2 class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+        Deposit Funds
+      </h2>
+      <div class="field-group">
+        <label class="field-label" for="dep-amt">Amount (USD)</label>
+        <input type="number" id="dep-amt" min="1" max="9999" placeholder="Enter amount" />
+      </div>
+      <button class="btn btn-primary" onclick="doDeposit()">Deposit</button>
+    </section>
+
+    <!-- WITHDRAW -->
+    <section class="section" id="sec-withdraw" aria-label="Withdraw funds">
+      <button class="back-btn" onclick="goMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        Back
+      </button>
+      <h2 class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>
+        Withdraw Funds
+      </h2>
+      <div class="limit-bar">
+        <div class="limit-header">
+          <span>Daily Limit</span>
+          <span id="wit-daily-used">$0 / $1000</span>
+        </div>
+        <div class="limit-track">
+          <div class="limit-fill" id="wit-limit-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="wit-amt">Amount (USD)</label>
+        <input type="number" id="wit-amt" min="1" max="9999" placeholder="Enter amount" />
+      </div>
+      <button class="btn btn-primary" onclick="doWithdraw()">Withdraw</button>
+    </section>
+
+    <!-- BALANCE -->
+    <section class="section" id="sec-balance" aria-label="Account balance">
+      <button class="back-btn" onclick="goMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        Back
+      </button>
+      <h2 class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        Account Balance
+      </h2>
+      <div class="balance-card" style="margin-bottom:16px;">
+        <div class="balance-label">Available Balance</div>
+        <div class="balance-amount" id="bal-amount">$0</div>
+      </div>
+      <div class="info-list" id="bal-info"></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="section" id="sec-history" aria-label="Transaction history">
+      <button class="back-btn" onclick="goMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        Back
+      </button>
+      <h2 class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5l5-5"/><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 12"/></svg>
+        Transaction History
+      </h2>
+      <div class="hist-list" id="hist-list"></div>
+    </section>
+
+    <!-- CHANGE PIN -->
+    <section class="section" id="sec-changepin" aria-label="Change PIN">
+      <button class="back-btn" onclick="goMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        Back
+      </button>
+      <h2 class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        Change PIN
+      </h2>
+      <div class="field-group">
+        <label class="field-label" for="cp-old">Current PIN</label>
+        <input type="password" id="cp-old" maxlength="4" placeholder="****" inputmode="numeric" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="cp-new">New PIN (4 digits)</label>
+        <input type="password" id="cp-new" maxlength="4" placeholder="****" inputmode="numeric" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="cp-conf">Confirm New PIN</label>
+        <input type="password" id="cp-conf" maxlength="4" placeholder="****" inputmode="numeric" />
+      </div>
+      <button class="btn btn-primary" onclick="doChangePin()">Change PIN</button>
+    </section>
+  </main>
+</div>
+
+<script>
+let state = {
+  name: '',
+  balance: 0,
+  pin: '1234',
+  attempts: 0,
+  dailyWithdrawn: 0,
+  history: [],
+  locked: false
+};
+let pinInput = '';
+
+function showMsg(text, type) {
+  const container = document.getElementById('toast-area');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+
+  const icons = {
+    success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    danger: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+    warning: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+  };
+
+  toast.innerHTML = (icons[type] || icons.info) + '<span>' + text + '</span>';
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.animation = 'toastOut 0.3s ease-out forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function goTo(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  if (id === 'sec-withdraw') {
+    document.getElementById('wit-daily-used').textContent = '$' + state.dailyWithdrawn + ' / $1000';
+    document.getElementById('wit-limit-bar').style.width = (state.dailyWithdrawn / 10) + '%';
+  }
+  if (id === 'sec-balance') renderBalance();
+  if (id === 'sec-history') renderHistory();
+}
+
+function goMenu() {
+  document.getElementById('menu-balance').textContent = '$' + state.balance;
+  document.getElementById('menu-name').textContent = state.name;
+  goTo('sec-menu');
+}
+
+function doCreate() {
+  const name = document.getElementById('inp-name').value.trim();
+  const bal = parseInt(document.getElementById('inp-init-bal').value) || 0;
+  const pin = document.getElementById('inp-pin').value.trim();
+  if (!name) { showMsg('Please enter your name.', 'danger'); return; }
+  if (bal < 0 || bal > 9999) { showMsg('Starting balance must be between $0 and $9999.', 'danger'); return; }
+  if (!/^\d{4}$/.test(pin)) { showMsg('Please set a 4-digit PIN.', 'danger'); return; }
+  state.name = name;
+  state.balance = bal;
+  state.pin = pin;
+  document.getElementById('inp-pin').value = '';
+  buildPinPad();
+  goTo('sec-login');
+  showMsg('Account created! Please log in with your PIN.', 'success');
+}
+
+function buildPinPad() {
+  const pad = document.getElementById('pin-pad');
+  pad.innerHTML = '';
+  const keys = ['1','2','3','4','5','6','7','8','9','','0','back'];
+  keys.forEach(k => {
+    const btn = document.createElement('button');
+    btn.className = 'pin-key';
+    if (!k) {
+      btn.style.visibility = 'hidden';
+      btn.setAttribute('aria-hidden', 'true');
+    } else if (k === 'back') {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>';
+      btn.setAttribute('aria-label', 'Backspace');
+      btn.onclick = () => pinKeyPress('⌫');
+    } else {
+      btn.textContent = k;
+      btn.onclick = () => pinKeyPress(k);
+    }
+    pad.appendChild(btn);
+  });
+}
+
+function pinKeyPress(k) {
+  if (state.locked) return;
+  if (k === '⌫') {
+    pinInput = pinInput.slice(0, -1);
+  } else if (pinInput.length < 4) {
+    pinInput += k;
+  }
+  updatePinDots();
+  if (pinInput.length === 4) setTimeout(checkPin, 200);
+}
+
+function updatePinDots() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('d' + i).classList.toggle('filled', i < pinInput.length);
+  }
+}
+
+function checkPin() {
+  if (pinInput === state.pin) {
+    state.attempts = 0;
+    pinInput = '';
+    updatePinDots();
+    updateAttemptBar();
+    showMsg('Welcome back, ' + state.name + '!', 'success');
+    goMenu();
+  } else {
+    state.attempts++;
+    pinInput = '';
+    updatePinDots();
+    updateAttemptBar();
+    if (state.attempts >= 3) {
+      state.locked = true;
+      showMsg('Account locked after 3 failed attempts. Contact your bank.', 'danger');
+    } else {
+      showMsg('Wrong PIN. Attempts left: ' + (3 - state.attempts), 'danger');
+    }
+  }
+}
+
+function updateAttemptBar() {
+  for (let i = 0; i < 3; i++) {
+    document.getElementById('att' + i).classList.toggle('used', i < state.attempts);
+  }
+}
+
+function doDeposit() {
+  const amt = parseInt(document.getElementById('dep-amt').value);
+  if (!amt || amt <= 0) { showMsg('Amount must be greater than zero.', 'danger'); return; }
+  if (state.balance + amt > 9999) { showMsg('Deposit rejected — balance would exceed $9999.', 'danger'); return; }
+  state.balance += amt;
+  state.history.unshift({ type: 'D', amount: amt, balance: state.balance, time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) });
+  if (state.history.length > 5) state.history.pop();
+  document.getElementById('dep-amt').value = '';
+  showMsg('Deposit successful! New balance: $' + state.balance, 'success');
+  goMenu();
+}
+
+function doWithdraw() {
+  const amt = parseInt(document.getElementById('wit-amt').value);
+  if (!amt || amt <= 0) { showMsg('Amount must be greater than zero.', 'danger'); return; }
+  if (state.dailyWithdrawn + amt > 1000) { showMsg('Daily withdrawal limit ($1000) exceeded!', 'danger'); return; }
+  if (amt > state.balance) { showMsg('Insufficient funds — overdraft prevented.', 'danger'); return; }
+  state.balance -= amt;
+  state.dailyWithdrawn += amt;
+  state.history.unshift({ type: 'W', amount: amt, balance: state.balance, time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) });
+  if (state.history.length > 5) state.history.pop();
+  document.getElementById('wit-amt').value = '';
+  showMsg('Withdrawal successful! New balance: $' + state.balance, 'success');
+  goMenu();
+}
+
+function renderBalance() {
+  document.getElementById('bal-amount').textContent = '$' + state.balance;
+  document.getElementById('bal-info').innerHTML = `
+    <div class="info-row"><span>Account Holder</span><span>${state.name}</span></div>
+    <div class="info-row"><span>Account Type</span><span>Savings</span></div>
+    <div class="info-row"><span>Currency</span><span>USD</span></div>
+    <div class="info-row"><span>Daily Withdrawn</span><span>$${state.dailyWithdrawn} / $1000</span></div>
+    <div class="info-row"><span>Status</span><span style="color:var(--text-success)">Active</span></div>
+  `;
+}
+
+function renderHistory() {
+  const el = document.getElementById('hist-list');
+  if (!state.history.length) {
+    el.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5l5-5"/><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 12"/></svg>
+        <p>No transactions yet.</p>
+      </div>`;
+    return;
+  }
+  el.innerHTML = state.history.map(h => `
+    <div class="hist-item">
+      <div class="hist-type">
+        <span class="hist-badge ${h.type==='D'?'dep-badge':'wit-badge'}">${h.type==='D'?'Deposit':'Withdraw'}</span>
+        <div>
+          <div class="hist-meta">${h.time || ''}</div>
+          <div class="hist-meta">Bal: $${h.balance}</div>
+        </div>
+      </div>
+      <span class="hist-amount ${h.type==='D'?'dep-amt':'wit-amt'}">${h.type==='D'?'+':'-'}$${h.amount}</span>
+    </div>
+  `).join('');
+}
+
+function doChangePin() {
+  const old = document.getElementById('cp-old').value;
+  const nw = document.getElementById('cp-new').value;
+  const conf = document.getElementById('cp-conf').value;
+  if (old !== state.pin) { showMsg('Current PIN is incorrect.', 'danger'); return; }
+  if (!/^\d{4}$/.test(nw)) { showMsg('New PIN must be exactly 4 digits.', 'danger'); return; }
+  if (nw === state.pin) { showMsg('New PIN cannot be the same as current PIN.', 'danger'); return; }
+  if (nw !== conf) { showMsg('PINs do not match — try again.', 'danger'); return; }
+  state.pin = nw;
+  document.getElementById('cp-old').value = '';
+  document.getElementById('cp-new').value = '';
+  document.getElementById('cp-conf').value = '';
+  showMsg('PIN changed successfully!', 'success');
+  goMenu();
+}
+
+function doLogout() {
+  pinInput = '';
+  updatePinDots();
+  goTo('sec-login');
+  showMsg('Logged out. Please enter your PIN to log back in.', 'info');
+}
+
+// Keyboard support for PIN
+window.addEventListener('keydown', (e) => {
+  const loginActive = document.getElementById('sec-login').classList.contains('active');
+  if (!loginActive || state.locked) return;
+  if (e.key >= '0' && e.key <= '9') pinKeyPress(e.key);
+  if (e.key === 'Backspace') pinKeyPress('⌫');
+});
+</script>
+
+</body>
+</html>

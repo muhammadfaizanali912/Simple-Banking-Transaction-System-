@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Banking Transaction System</title>
+    <link rel="stylesheet" href="style.css">
+
+    <base target="_blank">
+</head>
+
+<body>
+    <div class="scanline-overlay"></div>
+    <div class="bg-particles" id="particles"></div>
+
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <div class="terminal-dots">
+                <div class="dot dot-red"></div>
+                <div class="dot dot-yellow"></div>
+                <div class="dot dot-green"></div>
+            </div>
+            <div class="terminal-title">Simple Banking Transaction System</div>
+        </div>
+
+        <div class="terminal-body">
+            <!-- ACCOUNT SELECTION SCREEN -->
+            <div class="screen active" id="screen-select">
+                <div class="banner">
+                    <h1>Select Account</h1>
+                    <div class="subtitle">Choose an account to access</div>
+                </div>
+                <div id="accounts-list"></div>
+                <div class="create-account-btn" onclick="showCreateAccount()">
+                    <span class="create-icon">+</span>
+                    <span>Create New Account</span>
+                </div>
+            </div>
+
+            <!-- CREATE ACCOUNT SCREEN -->
+            <div class="screen" id="screen-create">
+                <button class="back-btn" onclick="showScreen('screen-select')">&#8249; Back to Accounts</button>
+                <div class="banner">
+                    <h1>Create Account</h1>
+                    <div class="subtitle">Set up a new banking account</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Account Holder Name</label>
+                    <input type="text" class="input-field" id="new-name" placeholder="e.g. John Doe" maxlength="30">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Set 4-Digit PIN</label>
+                    <input type="password" class="input-field" id="new-pin" placeholder="0000" maxlength="4">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Confirm 4-Digit PIN</label>
+                    <input type="password" class="input-field" id="new-pin-confirm" placeholder="0000" maxlength="4">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Starting Balance ($)</label>
+                    <input type="number" class="input-field" id="new-balance" placeholder="0" min="0" max="999999">
+                </div>
+                <div id="create-message"></div>
+                <button class="btn success" onclick="createAccount()">Create Account</button>
+            </div>
+
+            <!-- PIN LOGIN SCREEN -->
+            <div class="screen" id="screen-login">
+                <button class="back-btn" onclick="cancelLogin()">&#8249; Back to Accounts</button>
+                <div class="banner">
+                    <h1>Authentication</h1>
+                    <div class="subtitle">Enter your secure PIN</div>
+                </div>
+                <div class="pin-account-name" id="pin-target-name">Faizan Ali</div>
+                <div class="pin-account-number" id="pin-target-number">Account #1001</div>
+                <div class="pin-display" id="pin-display">
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                </div>
+                <div id="login-message"></div>
+                <div class="keypad">
+                    <button class="key-btn" onclick="enterDigit('1')">1</button>
+                    <button class="key-btn" onclick="enterDigit('2')">2</button>
+                    <button class="key-btn" onclick="enterDigit('3')">3</button>
+                    <button class="key-btn" onclick="enterDigit('4')">4</button>
+                    <button class="key-btn" onclick="enterDigit('5')">5</button>
+                    <button class="key-btn" onclick="enterDigit('6')">6</button>
+                    <button class="key-btn" onclick="enterDigit('7')">7</button>
+                    <button class="key-btn" onclick="enterDigit('8')">8</button>
+                    <button class="key-btn" onclick="enterDigit('9')">9</button>
+                    <button class="key-btn action" onclick="clearPin()">CLR</button>
+                    <button class="key-btn" onclick="enterDigit('0')">0</button>
+                    <button class="key-btn enter" onclick="submitPin()">OK</button>
+                </div>
+            </div>
+
+            <!-- LOCKOUT SCREEN -->
+            <div class="screen" id="screen-lockout">
+                <div class="banner">
+                    <h1 style="color: var(--accent-red);">Account Locked</h1>
+                    <div class="subtitle">Security Protocol Active</div>
+                </div>
+                <div class="lockout-icon">&#128274;</div>
+                <div style="text-align: center; color: var(--text-secondary); font-size: 13px; margin-bottom: 8px;">
+                    Too many failed attempts. Account temporarily locked.
+                </div>
+                <div class="lockout-timer" id="lockout-timer">30</div>
+                <div style="text-align: center; color: var(--text-secondary); font-size: 12px;">
+                    seconds remaining
+                </div>
+                <div style="margin-top: 24px; text-align: center; color: var(--text-secondary); font-size: 11px;">
+                    Contact your bank administrator if you need immediate assistance.
+                </div>
+            </div>
+
+            <!-- MAIN MENU SCREEN -->
+            <div class="screen" id="screen-menu">
+                <div class="banner">
+                    <h1>Main Menu</h1>
+                    <div class="subtitle">Select an Operation</div>
+                </div>
+                <div class="info-row" style="margin-bottom: 8px;">
+                    <span class="info-label" id="menu-welcome">Welcome, Faizan Ali</span>
+                    <span class="status-badge active"><span class="status-dot active"></span>Online</span>
+                </div>
+                <hr class="divider">
+                <div class="menu-grid">
+                    <div class="menu-item" onclick="showScreen('screen-deposit')">
+                        <div class="menu-num">1</div>
+                        <div class="menu-text">
+                            <div>Deposit Funds</div>
+                            <div class="menu-desc">Add money to your account</div>
+                        </div>
+                        <div class="menu-arrow">&#8250;</div>
+                    </div>
+                    <div class="menu-item" onclick="showScreen('screen-withdraw')">
+                        <div class="menu-num">2</div>
+                        <div class="menu-text">
+                            <div>Withdraw Funds</div>
+                            <div class="menu-desc">Remove money from your account</div>
+                        </div>
+                        <div class="menu-arrow">&#8250;</div>
+                    </div>
+                    <div class="menu-item" onclick="showBalance()">
+                        <div class="menu-num">3</div>
+                        <div class="menu-text">
+                            <div>Check Balance</div>
+                            <div class="menu-desc">View current account balance</div>
+                        </div>
+                        <div class="menu-arrow">&#8250;</div>
+                    </div>
+                    <div class="menu-item" onclick="showHistory()">
+                        <div class="menu-num">4</div>
+                        <div class="menu-text">
+                            <div>Transaction History</div>
+                            <div class="menu-desc">View last 5 transactions</div>
+                        </div>
+                        <div class="menu-arrow">&#8250;</div>
+                    </div>
+                    <div class="menu-item" onclick="showAccountInfo()">
+                        <div class="menu-num">5</div>
+                        <div class="menu-text">
+                            <div>Account Information</div>
+                            <div class="menu-desc">View account details</div>
+                        </div>
+                        <div class="menu-arrow">&#8250;</div>
+                    </div>
+                    <div class="menu-item" onclick="showChangePin()">
+                        <div class="menu-num">6</div>
+                        <div class="menu-text">
+                            <div>Change PIN</div>
+                            <div class="menu-desc">Update your security PIN</div>
+                        </div>
+                        <div class="menu-arrow">&#8250;</div>
+                    </div>
+                    <div class="menu-item" onclick="logout()">
+                        <div class="menu-num" style="color: var(--accent-red); border-color: var(--accent-red);">7</div>
+                        <div class="menu-text">
+                            <div style="color: var(--accent-red);">Exit & Switch Account</div>
+                            <div class="menu-desc">Return to account selection</div>
+                        </div>
+                        <div class="menu-arrow" style="color: var(--accent-red);">&#8250;</div>
+                    </div>
+                </div>
+                <div id="menu-message"></div>
+            </div>
+
+            <!-- DEPOSIT SCREEN -->
+            <div class="screen" id="screen-deposit">
+                <div class="banner">
+                    <h1>Deposit Funds</h1>
+                    <div class="subtitle">Add money to your account</div>
+                </div>
+                <div class="balance-card">
+                    <div class="balance-label">Current Balance</div>
+                    <div class="balance-amount"><span class="balance-currency">$</span><span
+                            id="deposit-balance">5000</span></div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Enter deposit amount</label>
+                    <input type="number" class="input-field" id="deposit-amount" placeholder="0.00" min="1"
+                        max="999999">
+                </div>
+                <div id="deposit-message"></div>
+                <button class="btn" onclick="processDeposit()">Confirm Deposit</button>
+                <button class="btn secondary" onclick="showScreen('screen-menu')" style="margin-top: 8px;">Back to
+                    Menu</button>
+            </div>
+
+            <!-- WITHDRAW SCREEN -->
+            <div class="screen" id="screen-withdraw">
+                <div class="banner">
+                    <h1>Withdraw Funds</h1>
+                    <div class="subtitle">Remove money from your account</div>
+                </div>
+                <div class="balance-card">
+                    <div class="balance-label">Current Balance</div>
+                    <div class="balance-amount"><span class="balance-currency">$</span><span
+                            id="withdraw-balance">5000</span></div>
+                </div>
+                <div class="limit-bar">
+                    <div class="limit-label">
+                        <span>Daily Withdrawal Limit</span>
+                        <span id="limit-text">$0 / $1000</span>
+                    </div>
+                    <div class="limit-track">
+                        <div class="limit-fill safe" id="limit-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Enter withdrawal amount</label>
+                    <input type="number" class="input-field" id="withdraw-amount" placeholder="0.00" min="1"
+                        max="999999">
+                </div>
+                <div id="withdraw-message"></div>
+                <button class="btn" onclick="processWithdraw()">Confirm Withdrawal</button>
+                <button class="btn secondary" onclick="showScreen('screen-menu')" style="margin-top: 8px;">Back to
+                    Menu</button>
+            </div>
+
+            <!-- BALANCE SCREEN -->
+            <div class="screen" id="screen-balance">
+                <div class="banner">
+                    <h1>Account Balance</h1>
+                    <div class="subtitle">Current Account Status</div>
+                </div>
+                <div class="balance-card">
+                    <div class="balance-label">Available Balance</div>
+                    <div class="balance-amount"><span class="balance-currency">$</span><span
+                            id="balance-amount">5000</span></div>
+                </div>
+                <div class="limit-bar">
+                    <div class="limit-label">
+                        <span>Daily Withdrawal Used</span>
+                        <span id="balance-limit-text">$0 / $1000</span>
+                    </div>
+                    <div class="limit-track">
+                        <div class="limit-fill safe" id="balance-limit-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <hr class="divider">
+                <div class="info-row">
+                    <span class="info-label">Account Holder</span>
+                    <span class="info-value" id="bal-info-name">Faizan Ali</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Account Number</span>
+                    <span class="info-value" id="bal-info-number">#1001</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Account Type</span>
+                    <span class="info-value">Savings</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Status</span>
+                    <span class="info-value" style="color: var(--accent-green);">Active</span>
+                </div>
+                <button class="btn secondary" onclick="showScreen('screen-menu')" style="margin-top: 16px;">Back to
+                    Menu</button>
+            </div>
+
+            <!-- HISTORY SCREEN -->
+            <div class="screen" id="screen-history">
+                <div class="banner">
+                    <h1>Transaction History</h1>
+                    <div class="subtitle">Last 5 Transactions</div>
+                </div>
+                <div id="history-content">
+                    <div class="message info">
+                        <span class="message-icon">&#9432;</span>
+                        <span>No transactions recorded yet. Make a deposit or withdrawal to see history.</span>
+                    </div>
+                </div>
+                <button class="btn secondary" onclick="showScreen('screen-menu')" style="margin-top: 16px;">Back to
+                    Menu</button>
+            </div>
+
+            <!-- ACCOUNT INFO SCREEN -->
+            <div class="screen" id="screen-info">
+                <div class="banner">
+                    <h1>Account Information</h1>
+                    <div class="subtitle">Personal & Account Details</div>
+                </div>
+                <div
+                    style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin: 16px 0;">
+                    <div class="info-row">
+                        <span class="info-label">Full Name</span>
+                        <span class="info-value highlight" id="info-name">Faizan Ali</span>
+                    </div>
+                    <hr class="divider">
+                    <div class="info-row">
+                        <span class="info-label">Account Number</span>
+                        <span class="info-value" id="info-number">#1001</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Account Type</span>
+                        <span class="info-value">Savings Account</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Currency</span>
+                        <span class="info-value">USD ($)</span>
+                    </div>
+                    <hr class="divider">
+                    <div class="info-row">
+                        <span class="info-label">Current Balance</span>
+                        <span class="info-value" style="color: var(--accent-cyan);" id="info-balance">$5,000</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Daily Limit</span>
+                        <span class="info-value">$1,000</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Status</span>
+                        <span class="status-badge active"><span class="status-dot active"></span>Active</span>
+                    </div>
+                </div>
+                <button class="btn secondary" onclick="showScreen('screen-menu')" style="margin-top: 8px;">Back to
+                    Menu</button>
+            </div>
+
+            <!-- CHANGE PIN SCREEN -->
+            <div class="screen" id="screen-changepin">
+                <div class="banner">
+                    <h1>Change PIN</h1>
+                    <div class="subtitle">Update your security PIN</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Current PIN</label>
+                    <input type="password" class="input-field" id="old-pin" placeholder="0000" maxlength="4">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">New 4-Digit PIN</label>
+                    <input type="password" class="input-field" id="change-new-pin" placeholder="0000" maxlength="4">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Confirm New PIN</label>
+                    <input type="password" class="input-field" id="change-confirm-pin" placeholder="0000" maxlength="4">
+                </div>
+                <div id="changepin-message"></div>
+                <button class="btn" onclick="processChangePin()">Update PIN</button>
+                <button class="btn secondary" onclick="showScreen('screen-menu')" style="margin-top: 8px;">Back to
+                    Menu</button>
+            </div>
+        </div>
+
+        <div class="terminal-footer">
+            <div class="footer-status">
+                <div class="footer-indicator"></div>
+                <span>System Online</span>
+            </div>
+            <span>Simple Banking Transaction System</span>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-box">
+            <div class="modal-title">&#9888; Large Transaction</div>
+            <div class="modal-text" id="modal-text">
+                You are about to process a transaction of <strong>$500</strong> or more.
+                Do you want to proceed?
+            </div>
+            <div class="modal-buttons">
+                <button class="btn secondary" onclick="cancelConfirm()">Cancel</button>
+                <button class="btn" onclick="confirmAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
